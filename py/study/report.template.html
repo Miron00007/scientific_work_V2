@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bybit · Сравнение моделей V2</title>
+<style>
+:root{color-scheme:light;--text:#122932;--muted:#4e626a;--line:#cddcdc;--ink:#064d61;--paper:#fbfdfc;--wash:#edf5f3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--text);font:15px/1.5 "Segoe UI",sans-serif}
+main{max-width:1280px;margin:auto;padding:34px 22px 52px}
+h1,h2,p{margin:0 0 11px}h1{font-size:clamp(29px,4vw,47px);line-height:1.04;letter-spacing:-.036em}
+h2{font-size:21px;letter-spacing:-.018em}.sub{color:var(--muted);max-width:78ch;margin-bottom:24px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:15px}
+.stat,.card,.matrix{background:var(--paper);border:1px solid var(--line);border-radius:11px}
+.stat{padding:10px 15px}.stat b{display:block;color:var(--ink);font-size:27px;font-variant-numeric:tabular-nums}
+.stat span,.fine{color:var(--muted);font-size:13px}.card{padding:20px;margin:0 0 15px}
+.leader{border-left:5px solid #227b83}.leader p:last-child{margin-bottom:0}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+input,select{font:inherit;color:var(--text);background:white;border:1px solid #9bb4b6;border-radius:6px;padding:7px 10px;min-height:37px}
+input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #13778b;outline-offset:2px}
+.matrix{overflow:auto;max-height:70vh}.matrix table{min-width:790px}
+table{width:100%;border-spacing:0;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 11px;border-bottom:1px solid #e0e9e7;white-space:nowrap}
+thead th{position:sticky;top:0;z-index:1;background:#e7f2ef;color:#17454e}
+tbody th{text-align:left;font-weight:600}.key{text-align:left}.params{text-align:left;white-space:normal;min-width:190px;max-width:350px;color:var(--muted);font-size:12px}
+td.num{font-family:"Cascadia Mono",Consolas,monospace;font-size:13px}.preselected th{border-left:3px solid #13778b}
+summary{cursor:pointer;padding:9px 13px;font-weight:600;font-variant-numeric:tabular-nums}
+summary .line{float:right;color:var(--muted);font-weight:400}.detail-body{padding:0 13px 10px}
+.empty{padding:16px;color:var(--muted)}
+@media(max-width:600px){main{padding:22px 10px}.stat{padding:7px 9px}.card{padding:13px}summary .line{float:none;display:block;margin-left:10px}}
+.sub{max-width:none}.stats{grid-template-columns:repeat(5,1fr)}
+.stat{min-width:0}.stat b{font-size:clamp(20px,2.2vw,29px)}
+.kicker{font-size:12px;letter-spacing:.13em;color:var(--ink);font-weight:700}
+.pos{color:#00634c}.neg{color:#9e342b}
+button{color:var(--ink);border:0;background:transparent;cursor:pointer;font:inherit;padding:0}
+button:hover{text-decoration:underline}button:focus-visible{outline:2px solid #13778b}
+td,th{font-variant-numeric:tabular-nums}thead th{font-size:13px}
+tbody tr:hover{background:#edf5f3}tbody tr.active{background:#deefee}
+.key{position:sticky;left:0;background:var(--paper);z-index:1}
+thead .key{background:#e7f2ef;z-index:2}
+tbody tr.active .key{background:#deefee}
+.leader{display:grid;grid-template-columns:1fr minmax(270px,37%);gap:18px;align-items:center}
+figure{margin:0}svg{display:block;width:100%;height:auto}
+#detail{margin-top:12px}#detail p{margin:4px 0}
+#matrix{max-height:62vh}#matrix td{padding:9px 10px}
+#matrix tbody th{font-size:14px}#matrix small{font-weight:400;color:var(--muted)}
+.effect{overflow:auto}.effect th,.effect td{padding:5px 10px}
+.method p{max-width:95ch}.method summary{padding:13px 15px}
+@media(max-width:850px){.leader{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}
+.stat:last-child{grid-column:span 2}.card{padding:14px}.key{max-width:148px;white-space:normal}}
+</style>
+</head>
+<body><main>
+<p class="kicker">BYBIT &nbsp; / &nbsp; V2 &nbsp; / &nbsp; 120 МИНУТ</p>
+<h1>Сравнение моделей</h1>
+<p class="sub" id="subtitle"></p>
+<div class="stats" id="stats"></div>
+<section class="leader card"><div id="winner"></div>
+<figure><svg id="chart" viewBox="0 0 400 130" role="img" aria-label="Накопленный результат лидера подбора и постоянного лонга"></svg>
+<figcaption class="fine">Накоплено за проверку, USDT · <b style="color:#006b70">лидер подбора</b> и <span style="color:#677985">лонг</span></figcaption></figure></section>
+<section class="card">
+<h2>Результат по периодам</h2>
+<p class="fine">Строки отсортированы по доходу на подборе. Нажмите на модель, чтобы увидеть параметры, расходы и ошибки. Плюс и минус учитывают все расходы сценария.</p>
+<div class="controls">
+<label>Период<select id="stage"><option value="check">Поздняя проверка</option><option value="dev">Подбор</option></select></label>
+<label>Метрика по окнам<select id="measure">
+<option value="daily">Чистые USDT в день</option><option value="stress">Стресс, USDT в день</option>
+<option value="net">Чистые USDT</option><option value="per_trade">USDT на сделку</option>
+<option value="count">Сделки</option><option value="win">Прибыльные, %</option>
+<option value="mae">Ошибка MAE, б.п.</option><option value="wrong">Ошибки знака, %</option>
+</select></label>
+<label>Строки<select id="filter"><option value="all">Все доступные</option><option value="best">Финалисты и правила</option><option value="base">Базовые настройки</option><option value="regularized">Усиленная регуляризация</option></select></label>
+<label>Сортировка<select id="sort"><option value="dev">По подбору</option><option value="metric">По метрике</option></select></label>
+<label>Поиск<input id="search" type="search" placeholder="GRU, v1, 048…" size="16"></label>
+</div>
+<p class="fine" id="dates"></p>
+<div id="matrix" class="matrix" tabindex="0"></div>
+<p class="fine" style="margin-top:8px">¹ Чистые USDT в день при подборе. ² Максимальная просадка в USDT по закрытию суток. Вход указан в свечах × признаках. Полоска слева отмечает финалистов, «Р» рядом с номером означает усиленную регуляризацию.</p>
+<div id="detail" aria-live="polite"></div>
+</section>
+<section class="card">
+<h2>Что изменило результат</h2>
+<p class="fine">Медиана парных изменений за пять окон подбора. В каждой паре менялся один параметр или весь набор настроек регуляризации при тех же входах и пороге. Для дохода лучше рост, для ошибки лучше снижение. Пары с пересекающимися сделками зависимы.</p>
+<div class="effect"><table><thead><tr><th class="key">Параметр</th><th>Было → стало</th><th>Доход вырос</th><th>Δ USDT/день</th><th>Δ MAE, б.п.</th></tr></thead><tbody id="effects"></tbody></table></div>
+<p class="fine" style="margin-top:10px">¹ Для сетей это ширина слоя. Для значений 12 / 24 / 48 у исходной Ridge коэффициент α равен 10 000 / 1 000 / 100, у бустинга лимит листьев и у ExtraTrees глубина равны 4 / 8 / 16.</p>
+</section>
+<details class="method"><summary>Данные, признаки и правила проверки</summary>
+<div class="detail-body">
+<p id="source"></p>
+<p>История уже встречалась в прошлых исследованиях. Отдельная поздняя проверка показывает перенос настроек во времени на этом архиве. Список инструментов фиксирован, поэтому возможна систематическая ошибка отбора выживших контрактов.</p>
+<p>На закрытии пятиминутки берём топ-15 по предыдущим завершённым суткам. Требуем изменение цены от 10% за сутки и оборот от двух скользящих медиан. Сигнал даёт получасовая сетка или накопленное изменение логарифма цены. Между событиями инструмента выдерживаем 120 минут.</p>
+<p>Пять периодов по 42 дня для подбора, затем три по 42 дня для проверки. При исключении лучшей монеты повторяется только исполнение, обучение и дневной рейтинг сохраняются. Перед каждым периодом заново обучаем модель на прошлом с разрывом в сутки после последней допустимой метки. Обычно история расширяется, вариант 180 дней использует скользящее окно. Нормировку оцениваем по обучению, пропуски после неё заменяем нулём. Параметры финалистов фиксируются до шестого периода. Внутри семейства выбираем максимальный средний доход при 30 и более сделках в каждом окне подбора. При равенстве сравниваем стресс.</p>
+<p>Прогнозируем изменение цены до первого касания барьера или выхода через 120 минут. Барьер равен 1,5 минутной волатильности × √120, минимум 2%, максимум 15%. Двойное касание в одной свече даёт убыток обеим сторонам. В обучении и расчёте ошибок исключаем такие неоднозначные исходы и неисполненные заявки. При торговле они остаются в симуляции.</p>
+<p>MAE — средний модуль ошибки, RMSE сильнее штрафует крупные промахи. 100 базисных пунктов равны 1% движения цены. Ошибка знака считается на ненулевых движениях до фильтрации сделок. Вход по знаку прогноза при превышении порога 20, 40 или 80 б.п.</p>
+<p>В контроле «Лонг» открывается длинная позиция на каждом доступном сигнале в рамках лимитов. В карточке модели отдельно показан лонг только по её фактическим входам. Счёт 100 000 USDT, до 1 000 на позицию, максимум 15 попыток в сутки, общий лимит 25%. Заявка ограничена 10% медианного оборота за 30 минут. Заполнение ограничено 10% оборота минуты входа. Одновременно допускается одна позиция на контракт. При совпадении сигналов приоритет у большего модуля прогноза.</p>
+<p>Вход на открытии следующей минуты. Комиссия 0,055% с каждой стороны, спред и влияние на цену 0,06% за оборот, финансирование по сценарию 0,02% за 8 часов пропорционально времени. В стрессе вход ещё на минуту позже и спред удвоен. Сдвиг меняет цену и траекторию сделки, поэтому в отдельных окнах стресс может оказаться прибыльнее базового исполнения. Стакан и реальные ставки не восстанавливались. Просадка считается по капиталу в конце суток, включая дни без сделок. Интервал 95% получен повторной выборкой семидневных блоков внутри каждого периода.</p>
+<p>Табличные модели берут последнее значение, среднее, стандартное отклонение и разность концов окна для каждой колонки. Нейросети обучались 6 эпох с AdamW и Smooth L1. Входы OI, L/S и премии задержаны дополнительно на 15 минут. MACD и отклонение от VWMA из V1 разделены на цену закрытия.</p>
+<div id="groups"></div><p class="fine" id="hash" style="overflow-wrap:anywhere"></p>
+</div></details>
+</main>
+<script type="application/json" id="data"><!--DATA--></script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('data').textContent);
+const {meta,selected,check,dev}=data;
+// Находит элемент панели по идентификатору.
+const el=id=>document.getElementById(id);
+// Форматирует числа с русским разделителем.
+const fmt=(x,n=2)=>x==null?'—':x.toLocaleString('ru-RU',{minimumFractionDigits:n,maximumFractionDigits:n});
+// Явно отмечает знак результата.
+const signed=x=>x==null?'—':(x>0?'+':'')+fmt(x);
+// Выбирает цвет изменения показателя.
+const tone=x=>x>0?'pos':x<0?'neg':'';
+// Переводит границу UTC в календарную дату.
+const date=t=>new Date(t).toISOString().slice(0,10).split('-').reverse().join('.');
+// Показывает включительно первую и последнюю даты окна.
+const range=ws=>date(ws[0].begin)+' – '+date(ws.at(-1).end-1);
+const lookup=new Map(dev.map(r=>[r.id,r]));
+const final=check.filter(r=>r.group);
+const leader=final[0], late=meta.windows.slice(-leader.folds.length);
+const ruleLong=check.find(r=>r.id==='Лонг');
+const scored=late.reduce((s,w)=>s+w.scored,0);
+const baseRate=scored?late.reduce((s,w)=>s+w.scored*w.zero_mae,0)/scored:null;
+const names={core:'Цена и оборот',context:'Контекст',v1:'Контекст + V1',tech:'Технические',oi:'Позиционирование',all:'Все признаки'};
+let active=leader.id;
+
+// Показывает итог заранее выбранной модели и контрольный лонг.
+function headline(){
+ el('subtitle').textContent=fmt((dev.length-meta.rules.length)/meta.thresholds.length,0)+' конфигураций · '+meta.families.length+' архитектур · '+meta.symbols+' инструментов. Проверка на истории, '+range(late)+' UTC.';
+ const t=leader.total;
+ const stats=[['Лидер подбора',leader.family],['Чистые USDT',signed(t.net)],['USDT в день',signed(t.daily)],['Стресс в день',signed(t.stress)],['В плюсе на проверке',final.filter(r=>r.total.net>0).length+' из '+final.length]];
+ el('stats').innerHTML=stats.map(([a,b])=>'<div class="stat"><span>'+a+'</span><b>'+b+'</b></div>').join('');
+ const ci=leader.interval, s=leader.sensitivity;
+ el('winner').innerHTML='<h2>'+leader.family+' · '+leader.id+'</h2><p>На подборе <b>'+signed(lookup.get(leader.id).total.daily)+'</b> USDT/день. На проверке в плюсе '+t.positive+' из '+late.length+' периодов, '+t.count+' сделок. Постоянный лонг дал '+signed(ruleLong.total.daily)+' USDT/день.</p><p class="fine">95% интервал среднего дневного результата от '+fmt(ci[0])+' до '+fmt(ci[2])+' USDT. Ошибка MAE '+fmt(t.mae)+' б.п., у нулевого прогноза '+fmt(baseRate)+' б.п.</p>';
+ if(s)el('winner').innerHTML+='<p><b>Без '+s.best+' '+signed(s.omitted)+' USDT</b> при повторном расчёте портфеля. '+(s.omitted<.2*t.net&&t.net>0?'Большая часть прибыли зависит от одного инструмента.':'')+'</p>';
+}
+
+// Отображает накопленную сумму по дням с общей нулевой линией.
+function chart(){
+ const lines=[ruleLong,leader].map(r=>r.days.reduce((a,x)=>{a.push(a.at(-1)+x);return a},[0]));
+ const lo=Math.min(...lines.flat()),hi=Math.max(...lines.flat());
+ const y=v=>116-100*(v-lo)/(hi-lo||1);
+ let svg='<path stroke="#b5c9c8" d="M56 '+y(0)+'H397"/>';
+ for(const v of [hi,lo])svg+='<text x="50" y="'+(y(v)+4)+'" text-anchor="end" fill="#4e626a" font-size="12">'+fmt(v,0)+'</text>';
+ lines.forEach((a,i)=>{svg+='<polyline stroke="'+(i?'#006b70':'#8698a2')+'" stroke-width="'+(i?2.3:1.6)+'" fill="none" points="'+a.map((v,k)=>(56+340*k/(a.length-1))+','+y(v)).join(' ')+'"/>'});
+ el('chart').innerHTML=svg;
+}
+
+// Приводит показатель одного окна к единицам сводной таблицы.
+function metric(f,k){
+ if(k==='daily'||k==='stress')return f[k==='daily'?'base':'stress']/f.daysCount;
+ if(k==='net')return f.base;
+ if(k==='win'||k==='per_trade')return f.count?(k==='win'?100*f.wins:f.base)/f.count:null;
+ return f[k];
+}
+
+// Раскрывает настройки модели, результат после расходов и зависимость от лучшей монеты.
+function detail(r){
+ const t=r.total;
+ let params='Контрольное правило';
+ if(r.group){
+  const reg=r.regularized;
+  const size=r.family==='Ridge'?(reg?'α = 0,5 × число обучающих событий':'α '+({12:10000,24:1000,48:100})[r.size])
+    :r.family==='Boost'?'60 деревьев · листьев '+r.size/3+(reg?' · шаг 0,035 · мин. 150 в листе · L2 20':' · шаг 0,05 · мин. 80 в листе · L2 5')
+    :r.family==='ExtraTrees'?'глубина '+r.size/3+(reg?' · 128 деревьев · мин. 64 в листе · 60% признаков':' · 64 дерева · мин. 32 в листе · все признаки')
+    :'ширина '+r.size+' · шаг '+r.lr+' · seed '+r.seed+(reg?' · dropout 0,25 · weight decay 0,05 · ограничение нормы градиента 1':' · weight decay 0,01');
+  params=r.bars+' × '+meta.groups[r.group].length+' · '+names[r.group]+' · '+size+(r.params?' · '+fmt(r.params,0)+' параметров':'')+' · '+(r.rolling?'180 дней':'вся история до окна')+' · порог '+r.threshold+' б.п.';
+  if(t.n!=null)params+=' · для MAE и RMSE '+fmt(t.n,0)+' исходов, для знака '+fmt(t.moving,0);
+ }
+ el('detail').innerHTML='<b>'+r.family+(r.group?' · '+r.id:'')+'</b><p>'+params+'</p><p>До расходов '+signed(t.gross)+' · расходы '+fmt(t.gross-t.net)+' · чистыми <b>'+signed(t.net)+' USDT</b>. На сделку '+signed(t.per_trade)+' USDT. Лонгов '+t.long+', шортов '+(t.count-t.long)+'.</p>'+
+ '<p class="fine">Макс. просадка '+fmt(t.drawdown)+' USDT · прибыльных '+fmt(t.win,1)+'% · стресс '+signed(t.stress)+' USDT/день'+(r.group?' · MAE '+fmt(t.mae)+' · RMSE '+fmt(t.rmse)+' б.п. · ошибок знака '+fmt(t.wrong,1)+'%':'')+'</p>'+
+ (r.sensitivity?'<p>Лонг на тех же входах '+signed(r.sensitivity.long)+' USDT, шорт '+signed(r.sensitivity.short)+' USDT. При повторном исполнении без '+r.sensitivity.best+' с пересчётом лимитов '+signed(r.sensitivity.omitted)+' USDT, сделок '+r.sensitivity.count+'. Удвоенный спред без сдвига входа даёт '+signed(r.sensitivity.spread_only)+' USDT.</p>':'')+
+ (r.top?'<p class="fine">Без вклада лучшего инструмента ('+r.top+') остаётся '+signed(r.without)+' USDT. Лимиты заново не распределялись.</p>':'')+
+ (r.interval?'<p class="fine">95% интервал полного результата от '+fmt(r.interval[0])+' до '+fmt(r.interval[2])+' USDT/день.</p>':'')+
+ (r.vs_long?'<p>Разница с постоянным лонгом '+signed(r.vs_long[1])+' USDT/день. Парный 95% интервал от '+fmt(r.vs_long[0])+' до '+fmt(r.vs_long[2])+' USDT/день. Перебор настроек в интервалах не учтён.</p>':'');
+}
+
+// Строит сравнительную матрицу для выбранной выборки и метрики.
+function draw(){
+ const stage=el('stage').value, key=el('measure').value, filter=el('filter'), query=el('search').value.toLowerCase().trim();
+ filter.disabled=stage==='check';
+ const ws=stage==='check'?late:meta.windows.slice(0,-late.length);
+ const lower=['wrong','mae'].includes(key), pnl=['daily','net','stress','per_trade'].includes(key);
+ const rows=data[stage].filter(r=>{
+  if(stage==='dev'&&r.group&&filter.value==='best'&&!selected.includes(r.id))return false;
+  if(stage==='dev'&&r.group&&filter.value==='regularized'&&!r.regularized)return false;
+  if(stage==='dev'&&r.group&&filter.value==='base'&&!(r.group==='context'&&r.bars===48&&r.size===24&&r.seed===228&&!r.rolling&&!r.regularized&&r.lr===.001&&r.threshold===20))return false;
+  return [r.family,r.id,r.group,names[r.group],r.bars].join(' ').toLowerCase().includes(query);
+ });
+ rows.sort((a,b)=>{
+  if(el('sort').value==='metric'){
+   const av=a.total[key],bv=b.total[key];
+   if(av==null||bv==null)return (av==null)-(bv==null);
+   return (lower?1:-1)*(av-bv);
+  }
+  return Number(!a.group)-Number(!b.group)||lookup.get(b.id).total.daily-lookup.get(a.id).total.daily;
+ });
+ if(!rows.some(r=>r.id===active))active=rows[0]?.id;
+ el('dates').textContent=range(ws)+' UTC · '+ws.length+' × 42 дня · строк '+rows.length+' · '+(lower?'меньше лучше':'цвет отражает величину')+'.';
+ const values=rows.map(r=>r.folds.map((f,i)=>metric({...f,daysCount:(ws[i].end-ws[i].begin)/86400000},key)));
+ const all=values.flat().filter(x=>x!=null);
+ const max=Math.max(...all.map(Math.abs),.001),min=Math.min(...all);
+ // Применяет точность выбранной метрики.
+ const format=x=>pnl?signed(x):fmt(x,key==='count'?0:1);
+ // Сопоставляет насыщенность ячейки с видимым диапазоном.
+ const cell=v=>{
+  if(v==null)return '<td>—</td>';
+  const power=pnl?Math.abs(v)/max:(v-min)/(max-min||1);
+  const color=pnl&&v<0?'196,72,48':'14,133,118';
+  const alpha=.03+.24*(lower?1-power:power);
+  return '<td class="num" style="background:rgba('+color+','+alpha+')">'+format(v)+'</td>';
+ };
+ let head='<th class="key">Модель</th><th>Вход</th><th>На подборе¹</th>'+ws.map(w=>'<th title="'+range([w])+'">'+date(w.begin).slice(0,5)+'–'+date(w.end-1).slice(0,5)+'</th>').join('')+'<th>Итог</th><th>Сделки</th><th>MAE, б.п.</th><th>Просадка²</th>';
+ const body=rows.map((r,i)=>{
+  const t=r.total;
+  return '<tr class="'+(r.id===active?'active ':'')+(selected.includes(r.id)?'preselected':'')+'"><th class="key"><button data-id="'+r.id+'">'+r.family+(r.group?' <small>'+r.id+(r.regularized?' Р':'')+'</small>':'')+'</button></th><td>'+(r.group?r.bars+' × '+meta.groups[r.group].length:'—')+'</td><td>'+signed(lookup.get(r.id).total.daily)+'</td>'+values[i].map(cell).join('')+'<td><b>'+format(t[key])+'</b></td><td>'+t.count+'</td><td>'+fmt(t.mae,1)+'</td><td>'+fmt(t.drawdown,0)+'</td></tr>';
+ }).join('');
+ el('matrix').innerHTML=rows.length?'<table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>':'<div class="empty">Нет подходящих строк</div>';
+ if(rows.length)detail(rows.find(r=>r.id===active));else el('detail').textContent='';
+}
+
+// Сводит сопоставимые изменения входов и гиперпараметров на подборе.
+function effects(){
+ const axes={bars:'Свечей',group:'Признаки',size:'Размер¹',rolling:'История, дней',seed:'Начальное число',lr:'Шаг обучения',regularized:'Регуляризация'};
+ const label=v=>typeof v==='boolean'?(v?'Усиленная':'Исходная'):(names[v]||v||'Вся');
+ el('effects').innerHTML=data.effects.map(r=>'<tr><th class="key">'+axes[r.axis]+'</th><td>'+label(r.ref)+' → '+label(r.value)+'</td><td>'+r.improved+' / '+r.pairs+'</td><td class="'+tone(r.daily)+'">'+signed(r.daily)+'</td><td class="'+tone(-r.mae)+'">'+signed(r.mae)+'</td></tr>').join('');
+}
+el('matrix').addEventListener('click',e=>{
+ const button=e.target.closest('tr')?.querySelector('button');
+ if(!button)return;
+ active=button.dataset.id;
+ el('matrix').querySelector('.active')?.classList.remove('active');
+ button.closest('tr').classList.add('active');
+ detail(data[el('stage').value].find(r=>r.id===active));
+});
+for(const f of ['stage','measure','filter','sort','search'])el(f).addEventListener('input',draw);
+el('source').textContent=fmt(meta.events,0)+' событий вместе с обучением. На проверке '+late.reduce((s,w)=>s+w.signals,0)+' сигналов, из них для расчёта ошибок доступны '+late.reduce((s,w)=>s+w.scored,0)+'.';
+el('groups').innerHTML=Object.entries(meta.groups).map(([k,v])=>'<p class="fine"><b>'+names[k]+'</b> · '+v.join(', ')+'</p>').join('');
+el('hash').textContent='SHA-256 снимка · '+meta.snapshot+(meta.cudnn_deterministic?' · PyTorch '+meta.torch_version+' · '+meta.device+' · детерминированные свёртки cuDNN':'');
+headline();chart();draw();effects();
+</script></body></html>

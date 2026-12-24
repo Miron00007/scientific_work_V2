@@ -1,0 +1,36 @@
+# Локальные настройки, данные и результаты
+.env
+.env.*
+.local/
+artifacts/
+symbols/*
+!symbols/.symbols.txt
+!symbols/.exceptions.txt
+*.h5
+*.joblib
+*.pkl
+*.npz
+*.npy
+*.zip
+*.pem
+*.key
+*.db
+*.pt
+*.pth
+*.sqlite*
+*.log
+
+# Окружение и временные файлы
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.exe
+*.test
+coverage.out

@@ -1,0 +1,59 @@
+[
+  {
+    "begin": 1794413700000,
+    "end": 1796228100000,
+    "kind": "historical_test",
+    "source": "excluded-research-20261207/runs/20261203-160023-158168/test_4.json",
+    "metadata": {
+      "model": "13_logreg",
+      "dataset_id": "60e18c389e3612f8908b1dde3cb6d42f2d3b4c0fe78695ec2834839972834582",
+      "execution_revision": 2,
+      "validation_begin_ms": 1792552500000,
+      "report_sha256": "58cdebf3bd1bc6aef8bf7c9ebf3a8939bf496d982a5d8dd27a0839b1e434a8e4"
+    }
+  },
+  {
+    "begin": 1794514800000,
+    "end": 1796329200000,
+    "kind": "historical_test",
+    "source": "excluded-research-20261207/runs/20261205-160621-879839/test_4.json",
+    "metadata": {
+      "model": "99_hypenet",
+      "dataset_id": "81bee8450a9f7dcc4f0cb31b329a5a48b862f281a52ff8e1e0528a11a496cb22",
+      "execution_revision": 2,
+      "validation_begin_ms": 1792653600000,
+      "report_sha256": "1a667ba8a374d0cdf6f9a99ab1644e2013177e1dba5f725ee79678751a703a4a"
+    }
+  },
+  {
+    "begin": 1733257200000,
+    "end": 1796329200000,
+    "kind": "training",
+    "source": "artifacts/prospective/logreg-price-volume/manifest.json",
+    "metadata": {
+      "model": "13_logreg",
+      "dataset_id": "81bee8450a9f7dcc4f0cb31b329a5a48b862f281a52ff8e1e0528a11a496cb22"
+    }
+  },
+  {
+    "begin": 1778138400000,
+    "end": 1781814000000,
+    "kind": "development",
+    "source": "artifacts/studies/bybit-5m-01/comparison.md",
+    "metadata": {"fold": 0, "dataset_id": "950c8cde817b0d01711c0c2932dc7bbb43f45bc6e64c04af2b288ad3fb19de3b"}
+  },
+  {
+    "begin": 1781767200000,
+    "end": 1785442800000,
+    "kind": "development",
+    "source": "artifacts/studies/bybit-5m-01/comparison.md",
+    "metadata": {"fold": 1, "dataset_id": "950c8cde817b0d01711c0c2932dc7bbb43f45bc6e64c04af2b288ad3fb19de3b"}
+  },
+  {
+    "begin": 1785396000000,
+    "end": 1789071600000,
+    "kind": "development",
+    "source": "artifacts/studies/bybit-5m-01/comparison.md",
+    "metadata": {"fold": 2, "dataset_id": "950c8cde817b0d01711c0c2932dc7bbb43f45bc6e64c04af2b288ad3fb19de3b"}
+  }
+]

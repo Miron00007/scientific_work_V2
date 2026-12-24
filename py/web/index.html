@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>V2 · Сравнение моделей</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/compare.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="run" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap row">
+      <strong class="brand"><svg viewBox="0 0 30 28" aria-hidden="true"><path d="M2 4l10 20L24 2M21 22l7-13"/></svg>V2</strong>
+      <span class="caption">Торговля на истории</span>
+      <button id="new" disabled><svg><use href="#plus"/></svg>Обучить варианты</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="progress" role="status"><span id="stage">Загружаем данные…</span><button id="stopJob" hidden>Остановить</button><progress max="1"></progress></div>
+    <div id="error" class="error" hidden role="alert"></div>
+    <section id="workspace" hidden>
+      <div class="row heading">
+        <div><h1>Сравнение моделей</h1><p id="subtitle"></p></div>
+        <div class="row actions">
+          <button id="configure"><svg><use href="#tune"/></svg>Условия</button>
+
+          <button id="runAll" class="primary"><svg><use href="#run"/></svg>Проверить все</button>
+        </div>
+      </div>
+      <section class="panel">
+        <div class="row toolbar">
+          <label class="inline">Показатель
+            <select id="metric">
+              <option value="net">Чистыми, USDT</option>
+              <option value="withoutSymbol">Без лучшей монеты, USDT</option>
+              <option value="withoutBest">Без лучшей сделки, USDT</option>
+              <option value="gross">До затрат, USDT</option>
+              <option value="baseline">Лонг на тех же входах, USDT</option>
+              <option value="costs">Расходы, USDT</option>
+              <option value="drawdown">Просадка, USDT</option>
+              <option value="win">Прибыльных, %</option>
+              <option value="count">Сделок</option>
+              <option value="tradedSymbols">Монет в сделках</option>
+              <option value="accuracy">Верный класс, %</option>
+              <option value="loss">Логарифмическая потеря</option>
+            </select>
+          </label>
+          <label class="inline">Сравнить с
+            <select id="base"><option value="">Без базы</option></select>
+          </label>
+          <label class="inline">
+            <select id="family" aria-label="Архитектура"><option value="">Все архитектуры</option></select>
+          </label>
+          <label class="inline">
+            <select id="tf" aria-label="Интервал свечи"><option value="">Все интервалы</option></select>
+          </label>
+          <button id="favorites" aria-pressed="false"><span aria-hidden="true">☆</span> Избранное</button>
+        </div>
+        <div class="scroll matrix-wrap">
+          <table id="matrix" aria-label="Результаты моделей по горизонтам"></table>
+        </div>
+        <div class="row matrix-footer">
+          <span id="footnote"></span><span id="status" role="status"></span>
+        </div>
+      </section>
+      <p class="note" id="summary"></p>
+
+    </section>
+    <section id="detail" hidden></section>
+  </main>
+
+  <dialog id="drawer" aria-labelledby="title">
+    <form id="form">
+      <div class="row drawer-head">
+        <h2 id="title"></h2>
+        <button type="button" class="close" aria-label="Закрыть"><svg><use href="#plus"/></svg></button>
+      </div>
+      <div id="fields"></div>
+      <div class="drawer-foot">
+        <p id="plan" hidden></p>
+        <p id="warning" class="error" role="alert" hidden></p>
+        <div class="row"><button id="cancel" type="button">Отмена</button><button type="submit" class="primary" id="submit"></button><button type="submit" id="secondary" hidden></button></div>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="candle" aria-labelledby="trade-title">
+    <div class="row drawer-head">
+      <h2 id="trade-title"></h2>
+      <button type="button" class="close" aria-label="Закрыть"><svg><use href="#plus"/></svg></button>
+    </div>
+    <div id="trade-body"></div>
+  </dialog>
+</body>
+</html>
